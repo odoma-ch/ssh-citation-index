@@ -77,7 +77,7 @@ Raw Argilla annotations for citation linking: one row per (reference, index) dec
 exactly as the annotators submitted them. Nothing is corrected here; `needs_review`
 marks contradictory answers.
 
-The reviewed gold dataset is `yurui983/citation_linking`. Every correction applied on
+The reviewed gold dataset is `odoma/citation_linking`. Every correction applied on
 the way there (fixed answers, replaced or cleared targets, DOI rulings) is listed with
 its reason in that dataset's `CORRECTIONS.md` and `build_report.json`.
 

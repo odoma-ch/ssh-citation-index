@@ -124,7 +124,7 @@ followed by `gliner_eval predict` and `summarize` as below. Checkpoint on psnc i
 `run-20261118/.../v5_select_v1/best` and locally in `v5_select_v1/best/`;
 `model.safetensors` SHA-256
 `76520c5682ef86290a75c30d734aa1750ac42e15d1b711d80f6d1ed3561c8930`. On the Hub as revision
-`09135525ae27a5b8af80929521163a5688f47c7e` of `yurui983/gliner2.5-multi-decide-citation-linking`
+`09135525ae27a5b8af80929521163a5688f47c7e` of `odoma/gliner2.5-multi-decide-citation-linking`
 (the previous `v4_select_v1` is revision `fb898aaa3f04752d21e475b820223d24dba51f84`).
 
 Test split (`reference_disjoint`, 548 tasks including empty pools, 195 gold targets; bias
@@ -159,7 +159,7 @@ venv/bin/python -m benchmarks.citation_linking.experiments.gliner_eval summarize
   --run-dirs .../v4_select_v1 --output-dir .../v4_select_v1/test_summary
 ```
 
-Checkpoint: private Hub repo `yurui983/gliner2.5-multi-decide-citation-linking`, also on
+Checkpoint: private Hub repo `odoma/gliner2.5-multi-decide-citation-linking`, also on
 psnc in `run-20261117/.../v4_select_v1/best` and locally in `v4_select_v1/best/`;
 `model.safetensors` SHA-256
 `20deaed79508d22c1a65986d47ae319031596e53360f27b77ff057b953189406`.
@@ -170,7 +170,7 @@ while the repo is private):
 ```python
 from huggingface_hub import snapshot_download
 
-path = snapshot_download("yurui983/gliner2.5-multi-decide-citation-linking")
+path = snapshot_download("odoma/gliner2.5-multi-decide-citation-linking")
 model = GlinerListwiseReranker(checkpoint=Path(path), device="cuda:0", none_logit_bias=7.737)
 ```
 
@@ -238,7 +238,7 @@ check that; fresh annotations would. A lower bias trades precision for recall.
 
 ## Held-out evidence: official `reference_disjoint` split
 
-The published split (`yurui983/citation_linking`, config `reference_disjoint`,
+The published split (`odoma/citation_linking`, config `reference_disjoint`,
 revision `93ed9c3dd7e671fb5af140b52356652304d7b204`) was downloaded to
 `logs/citation_link_tryings/reference_disjoint_split/` with the token from
 `HF_TOKEN`. It covers the same 1,443 tasks, gold IDs match the pool exactly, and the

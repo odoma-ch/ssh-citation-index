@@ -4,7 +4,10 @@ from benchmarks.citation_linking.dataset.build_annotation_dataset import (
     doi_evidence,
     final_target,
 )
-from benchmarks.citation_linking.dataset.candidate_pool import deduplicate
+from benchmarks.citation_linking.dataset.candidate_pool import (
+    deduplicate,
+    published_metadata,
+)
 
 
 def openalex(identifier: str, title: str) -> dict:
@@ -71,3 +74,20 @@ def test_overridden_match_no_longer_vouches_for_its_doi():
         {"index": "matilda", "doi": "10.1515/9780691215983"}
     ]
     assert len(doi_evidence(group, {})) == 2
+
+
+def test_published_candidates_drop_publisher_abstracts():
+    record = {"display_name": "T", "abstract_inverted_index": {"word": [0]}}
+    assert published_metadata(record, "openalex") == {"display_name": "T"}
+
+    texts = [{"title": ["T"], "description": ["<jats:p>Abstract</jats:p>"]}]
+    matilda = {"fullTextDescription": ["Abstract"], "texts": texts}
+    assert published_metadata(matilda, "matilda") == {"texts": [{"title": ["T"]}]}
+    assert texts[0]["description"]  # input untouched
+
+
+def test_published_candidates_drop_search_scores_keep_wikidata_description():
+    record = {"title": "T", "match_score": 0.9, "search_route": "gold_injection"}
+    assert published_metadata(record, "opencitations") == {"title": "T"}
+    wikidata = {"label": "T", "description": "scholarly article"}
+    assert published_metadata(wikidata, "wikidata") == wikidata

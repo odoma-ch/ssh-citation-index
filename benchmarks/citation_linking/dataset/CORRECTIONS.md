@@ -1,8 +1,9 @@
 # Corrections to the citation-linking gold
 
-Everything that separates the reviewed gold dataset (`yurui983/citation_linking`) from
-the raw annotations (`yurui983/citation_linking_annotations`), with the reason for each
-change. The raw annotations are never edited; all corrections live in `corrections.py`
+Everything that separates the reviewed gold dataset (`odoma/citation_linking`) from
+the raw Argilla annotations (not published), with the reason for each change. The raw
+annotations are never edited; all corrections live in
+[`corrections.py`](https://github.com/odoma-ch/ssh-citation-index/blob/main/benchmarks/citation_linking/dataset/corrections.py)
 (`ANNOTATION_FIXES`, `EXCLUDED_REFERENCES`, `EXCLUDED_TASKS`, `REVIEW_OVERRIDES`) and are
 applied by `build_annotation_dataset.py`.
 

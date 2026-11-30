@@ -1,8 +1,7 @@
 # Citation Linking
 
-> Private release candidate. The builder generates the files and split statistics
-> described below. Public release still requires license information, including
-> for the provider metadata in the `candidates` configuration.
+> License information, including for the provider metadata in the `candidates`
+> configuration, is still to be confirmed.
 
 ## 1. Graphia Citation Index API
 
@@ -19,10 +18,11 @@ none of the candidates matches. Candidate sets differ between indexes: an
 OpenAlex task and a Wikidata task for the same reference are separate examples.
 
 This dataset provides annotated gold targets for OpenAlex, Matilda, Wikidata, and
-OpenCitations Meta for 680 references from seven sources. It includes both
+OpenCitations Meta for 679 references from seven sources. It includes both
 references with a confirmed target and references for which no matching record was
 found during annotation. Each retained reference has an annotation for all four
-indexes.
+indexes, except two whose tasks for some indexes were excluded after review
+(`CORRECTIONS.md`, round 6).
 
 ### Reference sources
 
@@ -38,13 +38,13 @@ indexes.
 
 | `source` | Searched pool | Annotated | Retained | Citing documents | References with a gold in some index | Publication years (median) |
 |---|---:|---:|---:|---:|---:|---|
-| `cex` | 459 | 100 | 97 | 12 | 84 | 1967–2019 (2013) |
+| `cex` | 459 | 100 | 97 | 12 | 83 | 1967–2019 (2013) |
 | `excite` | 193 | 100 | 100 | 6 | 84 | 1939–2014 (1998) |
 | `linkedbook` | 107 | 100 | 98 | | 22 | 1546–2009 (1962) |
-| `brill` | 200 | 100 | 99 | 89 | 59 | 1502–2015 (1989) |
-| `legal_study_mpilhlt` | 151 | 100 | 86 | 4 | 53 | 1873–1997 (1982) |
-| `dasi` | 100 | 100 | 100 | | 48 | 1837–2020 (2002) |
-| `ebda` | 100 | 100 | 100 | | 48 | 1922–2026 (2000) |
+| `brill` | 200 | 100 | 99 | 89 | 56 | 1502–2015 (1989) |
+| `legal_study_mpilhlt` | 151 | 100 | 85 | 4 | 56 | 1873–1997 (1982) |
+| `dasi` | 100 | 100 | 100 | | 49 | 1837–2020 (2002) |
+| `ebda` | 100 | 100 | 100 | | 56 | 1922–2026 (2000) |
 
 How the pools were drawn:
 
@@ -145,8 +145,9 @@ differ in form from the searched candidates of the same index, so a model that r
 the raw JSON may tell them apart. Search scores and ranking fields
 (`relevance_score`, `content_urls`, `is_authors_truncated` in OpenAlex; `match_score`, `title_similarity`,
 `search_route` in OpenCitations) are therefore removed from every published
-candidate. Differences remain: OpenAlex oracle records more often lack an abstract
-or open-access location, and four Matilda oracle records lack the `fullText*` fields.
+candidate, as are abstracts (OpenAlex `abstract_inverted_index`, Matilda
+`fullTextDescription` and `texts[].description`), which are publisher text.
+Differences remain: OpenAlex oracle records more often lack an open-access location, and four Matilda oracle records lack the `fullText*` fields.
 Feed a model bibliographic fields only (title, contributors, year, venue,
 identifiers), and shuffle the oracle record into the list rather than appending it
 last.
@@ -218,21 +219,20 @@ Load either configuration with Hugging Face Datasets:
 ```python
 from datasets import load_dataset
 
-# Authenticate with `hf auth login` using an account with access to the private dataset.
-dataset_path = "yurui983/citation_linking"
-data = load_dataset(dataset_path, name="reference_disjoint", token=True)
+dataset_path = "odoma/citation_linking"
+data = load_dataset(dataset_path, name="reference_disjoint")
 train, dev, test = data["train"], data["validation"], data["test"]
 
 # Optional: select one target index for a per-index experiment.
 openalex_train = train.filter(lambda row: row["index"] == "openalex")
 
 # Alternative protocol, used as a separate experiment.
-task_data = load_dataset(dataset_path, name="reference_index_disjoint", token=True)
+task_data = load_dataset(dataset_path, name="reference_index_disjoint")
 
 # Search candidates for every task; join on (ref_id, index).
 import json
 
-candidates = load_dataset(dataset_path, name="candidates", token=True)["search"]
+candidates = load_dataset(dataset_path, name="candidates")["search"]
 pool = {(row["ref_id"], row["index"]): row for row in candidates}
 row = test[0]
 for candidate in pool[row["ref_id"], row["index"]]["candidates"]:
@@ -277,4 +277,5 @@ document, so their `document_id` is null.
 
 ## Credits
 
-This work is carried out in the context of the EU-funded [GRAPHIA project](https://graphia-ssh.eu/) (grant ID: [101188018](https://cordis.europa.eu/project/id/101188018)). This dataset and is being developed by [Yurui Zhu](https://github.com/RuiaRui) ([Odoma](https://github.com/odoma-ch)) with the help of annotations inside the GRAPHIA project. 
+This work is carried out in the context of the EU-funded [GRAPHIA project](https://graphia-ssh.eu/) (grant ID: [101188018](https://cordis.europa.eu/project/id/101188018)). This dataset is developed by [Yurui Zhu](https://github.com/RuiaRui) ([Odoma](https://github.com/odoma-ch)) with the help of annotations inside the GRAPHIA project. The code that builds this release is in
+[`benchmarks/citation_linking`](https://github.com/odoma-ch/ssh-citation-index/tree/main/benchmarks/citation_linking). 

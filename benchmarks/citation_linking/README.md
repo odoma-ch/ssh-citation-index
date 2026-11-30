@@ -42,7 +42,7 @@ annotators followed.
 ## 3. `dataset/`: gold dataset
 
 ```bash
-# raw annotations -> corrections -> gold + candidates -> Hugging Face yurui983/citation_linking
+# raw annotations -> corrections -> gold + candidates -> Hugging Face odoma/citation_linking
 python benchmarks/citation_linking/dataset/build_annotation_dataset.py --output-dir <new dir> --push
 ```
 
