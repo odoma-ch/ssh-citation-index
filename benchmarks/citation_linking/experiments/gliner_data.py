@@ -481,7 +481,7 @@ def export_official(source_dir: Path, official_dir: Path, output_dir: Path) -> d
         output_dir=output_dir,
         source_manifest=source_manifest,
         details={
-            "split_policy": "official reference_disjoint (yurui983/citation_linking)",
+            "split_policy": "official reference_disjoint (odoma/citation_linking)",
             "official_split_revision": revision["revision"],
         },
     )

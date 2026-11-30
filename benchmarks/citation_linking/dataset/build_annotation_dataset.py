@@ -66,7 +66,7 @@ SOURCE_FILES = (
     "legal_study_data_mpilhlt/legal_study_parsed.json",
     "DASI_EBDA/references.json",
 )
-HF_REPO = "yurui983/citation_linking"
+HF_REPO = "odoma/citation_linking"
 PARSED_TEXT_FIELDS = (
     "full_title",
     "journal_title",
@@ -80,6 +80,26 @@ PARSED_TEXT_FIELDS = (
     "footnote_number",
     "ref_type",
 )
+# Hub metadata of the card; license is left out until it is confirmed.
+CARD_METADATA = [
+    "pretty_name: Citation Linking",
+    "language:",
+    "- en",
+    "- de",
+    "- it",
+    "multilinguality: multilingual",
+    "size_categories:",
+    "- 1K<n<10K",
+    "task_categories:",
+    "- text-retrieval",
+    "- text-classification",
+    "tags:",
+    "- citation-linking",
+    "- entity-linking",
+    "- bibliographic-references",
+    "- scholarly-metadata",
+    "- social-sciences-and-humanities",
+]
 
 
 def read_sources(directory: Path) -> dict[str, dict[str, Any]]:
@@ -439,7 +459,7 @@ def write_release(
         "target_overrides": REVIEW_OVERRIDES,
         "configurations": {},
     }
-    yaml = ["---", "pretty_name: Citation Linking", "configs:"]
+    yaml = ["---", *CARD_METADATA, "configs:"]
     stats_lines = [
         "\n### Build statistics\n",
         f"{summary['references']} references; {len(rows)} reference–index rows.\n",
@@ -467,7 +487,8 @@ def write_release(
     stats_lines += [
         "",
         f"Seed: {seed}. Exact assignments, source hashes, library versions, and per-stratum counts are in `build_report.json`.",
-        f"Excluded references: {len(review['excluded_references'])}. References with two valid DOIs for the same work: {len(review['doi_conflicts'])}; their `gold_doi` is null.",
+        f"Excluded references: {sum('index' not in e for e in review['excluded_references'])}; "
+        f"excluded reference–index tasks: {sum('index' in e for e in review['excluded_references'])}. References with two valid DOIs for the same work: {len(review['doi_conflicts'])}; their `gold_doi` is null.",
         f"Annotation answers corrected after review: {len(review['manual_fixes'])}; references with a reviewed gold override: {len(REVIEW_OVERRIDES)}. `CORRECTIONS.md` lists every one with its reason.",
         "Gold DOIs come from metadata of human-confirmed matches, reconciled across indexes for each reference. DOI fields have not been independently adjudicated. Unknown values remain null; no live index lookups were performed.",
     ]

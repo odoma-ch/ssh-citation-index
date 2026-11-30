@@ -395,6 +395,30 @@ SEARCH_ARTEFACTS = {
     "openalex": {"relevance_score", "content_urls", "is_authors_truncated"},
     OPENCITATIONS: {"match_score", "title_similarity", "search_route"},
 }
+# Abstracts are publisher text, not bibliographic metadata, and no linker reads them.
+# Matilda flags many as restricted (``isFullTextDescriptionRestricted``) yet still
+# returns them inside ``texts``; they are dropped from every published candidate.
+# Wikidata's ``description`` is a short label ("scholarly article") and is kept.
+ABSTRACTS = {
+    "openalex": {"abstract_inverted_index"},
+    "matilda": {"fullTextDescription"},
+}
+NESTED_ABSTRACTS = {"matilda": ("texts", "description")}
+
+
+def published_metadata(metadata: dict[str, Any], index: str) -> dict[str, Any]:
+    """Provider record without search artefacts and abstracts; input untouched."""
+    drop = SEARCH_ARTEFACTS.get(index, set()) | ABSTRACTS.get(index, set())
+    kept = {k: v for k, v in metadata.items() if k not in drop}
+    if index in NESTED_ABSTRACTS:
+        field, inner = NESTED_ABSTRACTS[index]
+        if isinstance(kept.get(field), list):
+            kept[field] = [
+                {k: v for k, v in item.items() if k != inner}
+                for item in kept[field]
+                if isinstance(item, dict)
+            ]
+    return kept
 
 
 def candidates_table(candidates: list[dict[str, Any]]) -> Any:
@@ -402,9 +426,9 @@ def candidates_table(candidates: list[dict[str, Any]]) -> Any:
     import pyarrow as pa
 
     def text(metadata: dict, index: str) -> str:
-        drop = SEARCH_ARTEFACTS.get(index, set())
-        kept = {k: v for k, v in metadata.items() if k not in drop}
-        return json.dumps(kept, ensure_ascii=False, sort_keys=True)
+        return json.dumps(
+            published_metadata(metadata, index), ensure_ascii=False, sort_keys=True
+        )
 
     record = [("candidate_id", pa.string()), ("metadata", pa.string())]
     schema = pa.schema(
